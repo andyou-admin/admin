@@ -4,31 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Imkermaterial</title>
-<meta name="claude:search" content="Eine Inventar-App für Imkermaterial: Beuten, Zargen, Rähmchen, Werkzeug, Schutzkleidung, Futter und Varroa-Mittel erfassen, Bestand mit Plus und Minus buchen, Lagerort, Zustand, Ablaufdatum und Ausleihen festhalten. Zeigt Warnungen bei Mindestbestand und Ablauf und erstellt eine Einkaufsliste. Honiggelbe Kopfzeile mit Wabenmuster, Materialliste als Karten, Lagerverwaltung für Bienenzüchter.">
+<meta name="claude:search" content="Eine Inventar-App für das Imkermaterial von Heuss Honig: Beuten, Zargen, Rähmchen, Werkzeug, Schutzkleidung, Futter und Varroa-Mittel erfassen, Bestand mit Plus und Minus buchen, Lagerort, Zustand, Ablaufdatum und Ausleihen festhalten. Zeigt Warnungen bei Mindestbestand und Ablauf und erstellt eine Einkaufsliste. Honigbraune Kopfzeile mit Wabenmuster, Materialliste als Karten, Lagerverwaltung für Bienenzüchter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=News+Cycle:wght@400;700&family=Catamaran:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fffdf7,#17110a);--card:light-dark(#fff,#221a10);--ink:light-dark(#2b1d0e,#f6ecd9);--mute:light-dark(#76664f,#b9a888);--line:light-dark(#eadfca,#3a2d1b);--honey:#f5b301;--honeyd:light-dark(#c98a00,#f5b301);--band:light-dark(#f5b301,#2a1d0c);--bandink:light-dark(#2b1d0e,#fbe7b5);--red:light-dark(#c2361b,#ff7b5c);--redbg:light-dark(#fde9e3,#3a1a12);--blue:light-dark(#22609c,#8cc4ff)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16110a);--card:light-dark(#fff,#211a10);--ink:light-dark(#2e2210,#f5ecdc);--mute:light-dark(#75644a,#b8a685);--line:light-dark(#e8dcc6,#3a2d1b);--brown:light-dark(#88641d,#d9a94a);--honey:#f2b632;--honeyd:light-dark(#88641d,#f2b632);--band:light-dark(#88641d,#5a410f);--bandink:#fff;--red:light-dark(#c2361b,#ff7b5c);--redbg:light-dark(#fde9e3,#3a1a12);--blue:light-dark(#22609c,#8cc4ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Rubik,Inter,sans-serif;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Catamaran,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'News Cycle',Catamaran,sans-serif;font-weight:700;line-height:1.05;margin:0;color:var(--brown)}
+header h1{color:#fff}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 header{background:var(--band);color:var(--bandink);position:relative;overflow:hidden}
-header svg.hex{position:absolute;inset:0;width:100%;height:100%;opacity:.18;pointer-events:none}
+header svg.hex{position:absolute;inset:0;width:100%;height:100%;opacity:.12;pointer-events:none}
 header .wrap{position:relative;padding-top:28px;padding-bottom:24px}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
-h1{font-size:clamp(32px,6vw,50px);font-weight:700}
+h1{font-size:clamp(36px,6.5vw,56px)}
+.brand{font:700 20px/1.2 'News Cycle',sans-serif;margin:0 0 6px;opacity:.9}
 .sub{margin:6px 0 0;font-size:16px;opacity:.85}
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
-.fig{background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.25));border-radius:14px;padding:12px 14px;border:0;text-align:left;color:inherit}
-button.fig:hover{background:light-dark(rgba(255,255,255,.8),rgba(0,0,0,.4))}
-.fig b{display:block;font:700 clamp(24px,4vw,34px)/1.1 Rubik,sans-serif}
+.fig{background:rgba(255,255,255,.13);border-radius:14px;padding:12px 14px;border:0;text-align:left;color:inherit}
+button.fig:hover,.fig[aria-pressed=true]{background:rgba(255,255,255,.26)}
+.fig b{display:block;font:700 clamp(26px,4vw,36px)/1.1 'News Cycle',sans-serif}
 .fig span{font-size:14px}
-.fig.warn b{color:var(--red)}
+.fig.warn b{color:#ffd36b}
 @media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .btn{border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:600;background:var(--ink);color:var(--bg)}
 .btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
@@ -36,10 +38,10 @@ button.fig:hover{background:light-dark(rgba(255,255,255,.8),rgba(0,0,0,.4))}
 .btn.danger{background:var(--red);color:#fff}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:18px 0 8px}
 .tools input,.tools select{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;font-size:16px}
-.tools input{flex:1 1 220px}
+.tools input{flex:1 1 220px}.tools select{flex:1 1 150px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;scrollbar-width:thin}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-size:15px}
-.chip[aria-pressed=true]{background:var(--honey);border-color:var(--honey);color:#2b1d0e;font-weight:600}
+.chip[aria-pressed=true]{background:var(--brown);border-color:var(--brown);color:light-dark(#fff,#16110a);font-weight:600}
 .note{font-size:14px;color:var(--mute);margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .note button{background:none;border:0;color:var(--blue);text-decoration:underline;padding:4px 0;font-size:14px}
 main{padding-bottom:40px}
@@ -47,7 +49,7 @@ main{padding-bottom:40px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
 .item.low{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
 .ih{display:flex;gap:10px;justify-content:space-between;align-items:start}
-.ih h3{font-size:19px;font-weight:500;line-height:1.2}
+.ih h3{font-size:21px;line-height:1.2;color:var(--ink)}
 .ih button{background:none;border:0;padding:0;text-align:left}
 .ih button:hover h3{text-decoration:underline}
 .meta{font-size:14px;color:var(--mute)}
@@ -57,7 +59,7 @@ main{padding-bottom:40px}
 .tag.b{background:light-dark(#e3eefb,#16283d);color:var(--blue)}
 .qty{display:flex;align-items:center;gap:8px}
 .qty button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1}
-.qty output{min-width:3.2em;text-align:center;font:700 22px Rubik,sans-serif}
+.qty output{min-width:3.2em;text-align:center;font:700 24px 'News Cycle',sans-serif}
 .qty small{color:var(--mute);font-size:14px}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--honeyd)}
@@ -92,8 +94,8 @@ footer textarea{width:100%;min-height:90px;border:1px solid var(--line);backgrou
 <svg class="hex" aria-hidden="true"><defs><pattern id="hx" width="56" height="97" patternUnits="userSpaceOnUse"><path d="M28 1 54 16v32L28 63 2 48V16zM28 63v34M2 16 0 15M54 16l2-1" fill="none" stroke="currentColor" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="url(#hx)"/></svg>
 <div class="wrap">
 <div class="top">
-<div><h1>Imkermaterial</h1><p class="sub" id="sub">Bestand, Lagerorte und Ausleihen im Blick</p></div>
-<button class="btn" id="add" type="button">+ Material erfassen</button>
+<div><p class="brand">Heuss Honig · Süsses Wunder aus Rheinfelden</p><h1>Materiallager</h1><p class="sub" id="sub">Bestand, Lagerorte und Ausleihen im Blick</p></div>
+<button class="btn honey" id="add" type="button">+ Material erfassen</button>
 </div>
 <div class="figs">
 <button class="fig" type="button" data-f="all"><b id="nAll">–</b><span>Positionen</span></button>
@@ -128,7 +130,7 @@ footer textarea{width:100%;min-height:90px;border:1px solid var(--line);backgrou
 <label>Bezeichnung<input name="name" required maxlength="80" placeholder="z.B. Honigraumzarge Dadant"></label>
 <div class="f2">
 <label>Kategorie<select name="cat" id="catSel"></select></label>
-<label>Lagerort<input name="loc" list="locs" maxlength="40" placeholder="z.B. Bienenhaus"></label>
+<label>Lagerort<select name="loc" id="locSel"></select></label>
 <label>Bestand<input name="qty" type="number" min="0" step="any" inputmode="decimal" value="0"></label>
 <label>Einheit<input name="unit" maxlength="15" value="Stk." list="units"></label>
 <label>Mindestbestand<input name="min" type="number" min="0" step="any" inputmode="decimal" value="0"></label>
@@ -145,12 +147,12 @@ footer textarea{width:100%;min-height:90px;border:1px solid var(--line);backgrou
 </div>
 </form>
 </dialog>
-<datalist id="locs"></datalist>
 <datalist id="units"><option>Stk.</option><option>kg</option><option>l</option><option>Paar</option><option>Pack.</option><option>Fl.</option></datalist>
 <div id="toast" role="status"><span id="toastT"></span><button type="button" id="toastB">Rückgängig</button></div>
 
 <script>
 {
+const LOCS=['Bienenkeller Lindenstrasse','Standort Eden','Garage'];
 const CATS=['Beuten & Zargen','Rähmchen & Waben','Werkzeug','Schutzkleidung','Fütterung','Varroabehandlung','Honigernte','Gläser & Etiketten','Sonstiges'];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -194,11 +196,10 @@ function render(){
   const tot=all.reduce((s,i)=>s+(Number(i.price)||0)*(Number(i.qty)||0),0);
   $('#wert').textContent=tot?'Lagerwert: '+chf(tot):'';
   $('#sampleNote').hidden=!all.some(i=>i.sample);
-  const locs=[...new Set(all.map(i=>i.loc).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+  const locs=[...LOCS,...new Set(all.map(i=>i.loc).filter(l=>l&&!LOCS.includes(l)))];
   const ls=$('#loc'),cur=ls.value;
   ls.innerHTML='<option value="">Alle Lagerorte</option>'+locs.map(l=>`<option>${esc(l)}</option>`).join('');
   ls.value=locs.includes(cur)?cur:'';
-  $('#locs').innerHTML=locs.map(l=>`<option value="${esc(l)}">`).join('');
   $('#chips').innerHTML=[['','Alle'],...CATS.map(c=>[c,c])].map(([v,l])=>{const n=v?all.filter(i=>i.cat===v).length:all.length;return `<button class="chip" type="button" data-c="${esc(v)}" aria-pressed="${cat===v}">${esc(l)} ${n}</button>`}).join('');
   document.querySelectorAll('.fig').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(flt||'all')));
   const q=$('#q').value.trim().toLowerCase();
@@ -231,7 +232,8 @@ ${i.note?`<div class="meta">${esc(i.note)}</div>`:''}
 }
 
 function open(id){
-  editId=id;const it=id?items.get(id):{cat:cat||CATS[0],unit:'Stk.',qty:0,min:0,state:'gut',loc:$('#loc').value};
+  editId=id;const it=id?items.get(id):{cat:cat||CATS[0],unit:'Stk.',qty:0,min:0,state:'gut',loc:$('#loc').value||LOCS[0]};
+  $('#locSel').innerHTML=[...LOCS,...(it.loc&&!LOCS.includes(it.loc)?[it.loc]:[])].map(l=>`<option>${esc(l)}</option>`).join('')+'<option value="">ohne Lagerort</option>';
   const f=$('#frm');
   $('#dlgT').textContent=id?'Material bearbeiten':'Material erfassen';
   for(const k of['name','cat','loc','qty','unit','min','price','state','exp','lent','note'])f.elements[k].value=it[k]??'';
