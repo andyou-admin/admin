@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imkermaterial</title>
+<meta name="claude:search" content="Eine Inventar-App für Imkermaterial: Beuten, Zargen, Rähmchen, Werkzeug, Schutzkleidung, Futter und Varroa-Mittel erfassen, Bestand mit Plus und Minus buchen, Lagerort, Zustand, Ablaufdatum und Ausleihen festhalten. Zeigt Warnungen bei Mindestbestand und Ablauf und erstellt eine Einkaufsliste. Honiggelbe Kopfzeile mit Wabenmuster, Materialliste als Karten, Lagerverwaltung für Bienenzüchter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf7,#17110a);--card:light-dark(#fff,#221a10);--ink:light-dark(#2b1d0e,#f6ecd9);--mute:light-dark(#76664f,#b9a888);--line:light-dark(#eadfca,#3a2d1b);--honey:#f5b301;--honeyd:light-dark(#c98a00,#f5b301);--band:light-dark(#f5b301,#2a1d0c);--bandink:light-dark(#2b1d0e,#fbe7b5);--red:light-dark(#c2361b,#ff7b5c);--redbg:light-dark(#fde9e3,#3a1a12);--blue:light-dark(#22609c,#8cc4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:var(--bandink);position:relative;overflow:hidden}
+header svg.hex{position:absolute;inset:0;width:100%;height:100%;opacity:.18;pointer-events:none}
+header .wrap{position:relative;padding-top:28px;padding-bottom:24px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,6vw,50px);font-weight:700}
+.sub{margin:6px 0 0;font-size:16px;opacity:.85}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.fig{background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.25));border-radius:14px;padding:12px 14px;border:0;text-align:left;color:inherit}
+button.fig:hover{background:light-dark(rgba(255,255,255,.8),rgba(0,0,0,.4))}
+.fig b{display:block;font:700 clamp(24px,4vw,34px)/1.1 Rubik,sans-serif}
+.fig span{font-size:14px}
+.fig.warn b{color:var(--red)}
+@media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:600;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.btn.honey{background:var(--honey);color:#2b1d0e}
+.btn.danger{background:var(--red);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:18px 0 8px}
+.tools input,.tools select{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;font-size:16px}
+.tools input{flex:1 1 220px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--honey);border-color:var(--honey);color:#2b1d0e;font-weight:600}
+.note{font-size:14px;color:var(--mute);margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.note button{background:none;border:0;color:var(--blue);text-decoration:underline;padding:4px 0;font-size:14px}
+main{padding-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
+.item.low{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.ih{display:flex;gap:10px;justify-content:space-between;align-items:start}
+.ih h3{font-size:19px;font-weight:500;line-height:1.2}
+.ih button{background:none;border:0;padding:0;text-align:left}
+.ih button:hover h3{text-decoration:underline}
+.meta{font-size:14px;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;border-radius:6px;padding:2px 8px;background:light-dark(#f6eedc,#33261a)}
+.tag.r{background:var(--redbg);color:var(--red);font-weight:600}
+.tag.b{background:light-dark(#e3eefb,#16283d);color:var(--blue)}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1}
+.qty output{min-width:3.2em;text-align:center;font:700 22px Rubik,sans-serif}
+.qty small{color:var(--mute);font-size:14px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--honeyd)}
+.low .bar i{background:var(--red)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:16px}
+section.shop{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+section.shop h2{font-size:26px;margin-bottom:10px}
+section.shop ul{margin:0 0 14px;padding-left:20px}
+section.shop li{padding:3px 0}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--card);color:var(--ink);max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(20,12,0,.55)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h2{font-size:26px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.f2{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+label input,label select,label textarea{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:16px;font-weight:400}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:6px}
+.acts div{display:flex;gap:10px;flex-wrap:wrap}
+.log{font-size:13px;color:var(--mute);max-height:140px;overflow:auto;border-top:1px solid var(--line);padding-top:8px}
+.log p{margin:2px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;display:none;gap:14px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}
+#toast.on{display:flex}
+#toast button{background:var(--honey);color:#2b1d0e;border:0;border-radius:8px;min-height:36px;padding:0 12px;font-weight:600}
+footer{padding:20px 0 40px;font-size:14px;color:var(--mute)}
+footer textarea{width:100%;min-height:90px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px;font-size:14px}
+@media(prefers-reduced-motion:no-preference){.item{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<header>
+<svg class="hex" aria-hidden="true"><defs><pattern id="hx" width="56" height="97" patternUnits="userSpaceOnUse"><path d="M28 1 54 16v32L28 63 2 48V16zM28 63v34M2 16 0 15M54 16l2-1" fill="none" stroke="currentColor" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="url(#hx)"/></svg>
+<div class="wrap">
+<div class="top">
+<div><h1>Imkermaterial</h1><p class="sub" id="sub">Bestand, Lagerorte und Ausleihen im Blick</p></div>
+<button class="btn" id="add" type="button">+ Material erfassen</button>
+</div>
+<div class="figs">
+<button class="fig" type="button" data-f="all"><b id="nAll">–</b><span>Positionen</span></button>
+<button class="fig warn" type="button" data-f="low"><b id="nLow">–</b><span>unter Mindestbestand</span></button>
+<button class="fig warn" type="button" data-f="exp"><b id="nExp">–</b><span>läuft ab / abgelaufen</span></button>
+<button class="fig" type="button" data-f="lent"><b id="nLent">–</b><span>ausgeliehen</span></button>
+</div>
+</div>
+</header>
+<main class="wrap">
+<div class="tools">
+<input id="q" type="search" placeholder="Suchen: Zarge, Smoker, Oxalsäure …" aria-label="Material suchen">
+<select id="loc" aria-label="Lagerort"><option value="">Alle Lagerorte</option></select>
+<select id="sort" aria-label="Sortierung"><option value="cat">nach Kategorie</option><option value="name">nach Name</option><option value="low">Dringendes zuerst</option><option value="upd">zuletzt geändert</option></select>
+</div>
+<div class="chips" id="chips" role="toolbar" aria-label="Kategorien"></div>
+<p class="note" id="note"><span id="status">Lade Daten …</span><span id="sampleNote" hidden>Beispieldaten zum Ausprobieren. <button type="button" id="clearSample">Beispieldaten entfernen</button></span><span id="wert"></span></p>
+<div class="grid" id="list"></div>
+<section class="shop" id="shop" hidden>
+<h2>Einkaufsliste</h2>
+<ul id="shopList"></ul>
+<button class="btn honey" type="button" id="copyShop">Liste kopieren</button>
+</section>
+</main>
+<footer class="wrap">
+<details><summary>Export als CSV</summary><p>Alle Positionen als CSV, z.B. für Excel.</p><textarea id="csv" readonly aria-label="CSV-Export"></textarea><p><button class="btn ghost" type="button" id="copyCsv">CSV kopieren</button></p></details>
+</footer>
+
+<dialog id="dlg">
+<form id="frm" method="dialog">
+<h2 id="dlgT">Material erfassen</h2>
+<label>Bezeichnung<input name="name" required maxlength="80" placeholder="z.B. Honigraumzarge Dadant"></label>
+<div class="f2">
+<label>Kategorie<select name="cat" id="catSel"></select></label>
+<label>Lagerort<input name="loc" list="locs" maxlength="40" placeholder="z.B. Bienenhaus"></label>
+<label>Bestand<input name="qty" type="number" min="0" step="any" inputmode="decimal" value="0"></label>
+<label>Einheit<input name="unit" maxlength="15" value="Stk." list="units"></label>
+<label>Mindestbestand<input name="min" type="number" min="0" step="any" inputmode="decimal" value="0"></label>
+<label>Preis pro Einheit (CHF)<input name="price" type="number" min="0" step="0.05" inputmode="decimal"></label>
+<label>Zustand<select name="state"><option>neu</option><option selected>gut</option><option>reparaturbedürftig</option><option>defekt</option></select></label>
+<label>Ablaufdatum<input name="exp" type="date"></label>
+</div>
+<label>Ausgeliehen an<input name="lent" maxlength="60" placeholder="leer lassen, wenn nicht verliehen"></label>
+<label>Notiz<textarea name="note" rows="2" maxlength="400"></textarea></label>
+<div class="log" id="log" hidden></div>
+<div class="acts">
+<button class="btn danger" type="button" id="del">Löschen</button>
+<div><button class="btn ghost" type="button" id="cancel">Abbrechen</button><button class="btn honey" type="submit">Speichern</button></div>
+</div>
+</form>
+</dialog>
+<datalist id="locs"></datalist>
+<datalist id="units"><option>Stk.</option><option>kg</option><option>l</option><option>Paar</option><option>Pack.</option><option>Fl.</option></datalist>
+<div id="toast" role="status"><span id="toastT"></span><button type="button" id="toastB">Rückgängig</button></div>
+
+<script>
+{
+const CATS=['Beuten & Zargen','Rähmchen & Waben','Werkzeug','Schutzkleidung','Fütterung','Varroabehandlung','Honigernte','Gläser & Etiketten','Sonstiges'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chf=n=>'CHF '+Number(n||0).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=n=>Number(n||0).toLocaleString('de-CH',{maximumFractionDigits:2});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d+'.'+m+'.'+y};
+const daysTo=s=>{const[y,m,d]=s.split('-').map(Number);const t=new Date();return Math.round((new Date(y,m-1,d)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let items=new Map(),db=null,local=false,cat='',flt='',editId=null,undo=null,toastTm;
+const pend=new Map();
+
+const isLow=it=>Number(it.min)>0&&Number(it.qty)<Number(it.min);
+const expSoon=it=>it.exp&&daysTo(it.exp)<=60;
+
+function save(it){
+  it.updated=Date.now();
+  items.set(it.id,it);render();
+  clearTimeout(pend.get(it.id));
+  pend.set(it.id,setTimeout(()=>{pend.delete(it.id);persist(it)},500));
+}
+function persist(it){
+  if(local){try{localStorage.setItem('imker-items',JSON.stringify([...items.values()]))}catch(e){}return}
+  if(db)db.doc('items/'+it.id).set(it).catch(e=>status('Speichern fehlgeschlagen: '+e.message));
+}
+function remove(id){
+  items.delete(id);render();
+  if(local){persist({});return}
+  if(db)db.doc('items/'+id).delete().catch(e=>status('Löschen fehlgeschlagen: '+e.message));
+}
+function addLog(it,txt){it.log=[{t:Date.now(),txt},...(it.log||[])].slice(0,25)}
+function status(t){$('#status').textContent=t}
+
+function render(){
+  const all=[...items.values()];
+  $('#nAll').textContent=all.length;
+  $('#nLow').textContent=all.filter(isLow).length;
+  $('#nExp').textContent=all.filter(expSoon).length;
+  $('#nLent').textContent=all.filter(i=>i.lent).length;
+  const tot=all.reduce((s,i)=>s+(Number(i.price)||0)*(Number(i.qty)||0),0);
+  $('#wert').textContent=tot?'Lagerwert: '+chf(tot):'';
+  $('#sampleNote').hidden=!all.some(i=>i.sample);
+  const locs=[...new Set(all.map(i=>i.loc).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+  const ls=$('#loc'),cur=ls.value;
+  ls.innerHTML='<option value="">Alle Lagerorte</option>'+locs.map(l=>`<option>${esc(l)}</option>`).join('');
+  ls.value=locs.includes(cur)?cur:'';
+  $('#locs').innerHTML=locs.map(l=>`<option value="${esc(l)}">`).join('');
+  $('#chips').innerHTML=[['','Alle'],...CATS.map(c=>[c,c])].map(([v,l])=>{const n=v?all.filter(i=>i.cat===v).length:all.length;return `<button class="chip" type="button" data-c="${esc(v)}" aria-pressed="${cat===v}">${esc(l)} ${n}</button>`}).join('');
+  document.querySelectorAll('.fig').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(flt||'all')));
+  const q=$('#q').value.trim().toLowerCase();
+  let v=all.filter(i=>(!cat||i.cat===cat)&&(!ls.value||i.loc===ls.value)&&(!q||[i.name,i.loc,i.note,i.lent,i.cat].join(' ').toLowerCase().includes(q))
+    &&(flt!=='low'||isLow(i))&&(flt!=='exp'||expSoon(i))&&(flt!=='lent'||i.lent));
+  const s=$('#sort').value,urg=i=>(isLow(i)?2:0)+(expSoon(i)?2:0)+(i.state==='defekt'||i.state==='reparaturbedürftig'?1:0);
+  v.sort((a,b)=>s==='name'?a.name.localeCompare(b.name,'de'):s==='upd'?(b.updated||0)-(a.updated||0):s==='low'?urg(b)-urg(a)||a.name.localeCompare(b.name,'de'):CATS.indexOf(a.cat)-CATS.indexOf(b.cat)||a.name.localeCompare(b.name,'de'));
+  $('#list').innerHTML=v.length?v.map(card).join(''):`<div class="empty">${all.length?'Nichts gefunden. Filter oder Suche anpassen.':'Noch kein Material erfasst. Mit «+ Material erfassen» beginnen.'}</div>`;
+  const shop=all.filter(isLow).sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat));
+  $('#shop').hidden=!shop.length;
+  $('#shopList').innerHTML=shop.map(i=>`<li><b>${num(i.min-i.qty)} ${esc(i.unit)}</b> ${esc(i.name)} <span class="meta">(Bestand ${num(i.qty)}, Minimum ${num(i.min)})</span></li>`).join('');
+  const cols=['Bezeichnung','Kategorie','Lagerort','Bestand','Einheit','Mindestbestand','Preis CHF','Zustand','Ablaufdatum','Ausgeliehen an','Notiz'];
+  const cq=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
+  $('#csv').value=[cols.join(';'),...all.map(i=>[i.name,i.cat,i.loc,i.qty,i.unit,i.min,i.price,i.state,fmtD(i.exp),i.lent,i.note].map(cq).join(';'))].join('\n');
+}
+function card(i){
+  const low=isLow(i),max=Math.max(Number(i.min)*2,Number(i.qty),1),pct=Math.min(100,Number(i.qty)/max*100);
+  const tags=[];
+  if(low)tags.push(`<span class="tag r">${num(i.min-i.qty)} ${esc(i.unit)} fehlen</span>`);
+  if(i.exp){const d=daysTo(i.exp);tags.push(d<0?`<span class="tag r">abgelaufen ${fmtD(i.exp)}</span>`:d<=60?`<span class="tag r">läuft ab ${fmtD(i.exp)}</span>`:`<span class="tag">haltbar bis ${fmtD(i.exp)}</span>`)}
+  if(i.state&&i.state!=='gut')tags.push(`<span class="tag${i.state==='defekt'||i.state==='reparaturbedürftig'?' r':''}">${esc(i.state)}</span>`);
+  if(i.lent)tags.push(`<span class="tag b">ausgeliehen: ${esc(i.lent)}</span>`);
+  return `<article class="item${low?' low':''}" data-id="${esc(i.id)}">
+<div class="ih"><button type="button" data-e="${esc(i.id)}"><h3>${esc(i.name)}</h3><div class="meta">${esc(i.cat)}${i.loc?' · '+esc(i.loc):''}${i.min?' · Minimum '+num(i.min):''}</div></button></div>
+<div class="qty"><button type="button" data-d="-1" aria-label="${esc(i.name)}: eins weniger">−</button><output>${num(i.qty)}</output><button type="button" data-d="1" aria-label="${esc(i.name)}: eins mehr">+</button><small>${esc(i.unit)}${i.price?' · '+chf(i.price)+' / '+esc(i.unit):''}</small></div>
+${i.min?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}
+${tags.length?`<div class="tags">${tags.join('')}</div>`:''}
+${i.note?`<div class="meta">${esc(i.note)}</div>`:''}
+</article>`;
+}
+
+function open(id){
+  editId=id;const it=id?items.get(id):{cat:cat||CATS[0],unit:'Stk.',qty:0,min:0,state:'gut',loc:$('#loc').value};
+  const f=$('#frm');
+  $('#dlgT').textContent=id?'Material bearbeiten':'Material erfassen';
+  for(const k of['name','cat','loc','qty','unit','min','price','state','exp','lent','note'])f.elements[k].value=it[k]??'';
+  $('#del').hidden=!id;
+  const lg=$('#log');lg.hidden=!(it.log&&it.log.length);
+  lg.innerHTML=(it.log||[]).map(l=>`<p>${new Date(l.t).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})}: ${esc(l.txt)}</p>`).join('');
+  $('#dlg').showModal();
+  if(!id)f.elements.name.focus();
+}
+function toast(t,fn){
+  $('#toastT').textContent=t;undo=fn;$('#toastB').hidden=!fn;$('#toast').classList.add('on');
+  clearTimeout(toastTm);toastTm=setTimeout(()=>$('#toast').classList.remove('on'),6000);
+}
+
+$('#catSel').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+$('#add').addEventListener('click',()=>open(null));
+$('#cancel').addEventListener('click',()=>$('#dlg').close());
+$('#frm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target.elements,old=editId?items.get(editId):null;
+  const it={...(old||{id:uid(),created:Date.now()})};
+  for(const k of['name','cat','loc','unit','state','exp','lent','note'])it[k]=f[k].value.trim();
+  for(const k of['qty','min','price'])it[k]=f[k].value===''?(k==='price'?'':0):Math.max(0,Number(f[k].value));
+  if(!it.name)return;
+  delete it.sample;
+  if(!old)addLog(it,'Erfasst mit '+num(it.qty)+' '+it.unit);
+  else{
+    if(Number(old.qty)!==Number(it.qty))addLog(it,'Bestand '+num(old.qty)+' → '+num(it.qty));
+    if((old.lent||'')!==it.lent)addLog(it,it.lent?'Ausgeliehen an '+it.lent:'Zurückerhalten'+(old.lent?' von '+old.lent:''));
+    if(old.state!==it.state)addLog(it,'Zustand: '+it.state);
+  }
+  save(it);$('#dlg').close();toast(old?'Gespeichert':'«'+it.name+'» erfasst');
+});
+$('#del').addEventListener('click',()=>{
+  const it=items.get(editId);if(!it)return;
+  $('#dlg').close();remove(it.id);
+  toast('«'+it.name+'» gelöscht',()=>save({...it}));
+});
+$('#toastB').addEventListener('click',()=>{if(undo)undo();undo=null;$('#toast').classList.remove('on')});
+$('#list').addEventListener('click',e=>{
+  const eb=e.target.closest('[data-e]');if(eb)return open(eb.dataset.e);
+  const db_=e.target.closest('[data-d]');if(!db_)return;
+  const id=db_.closest('.item').dataset.id,it={...items.get(id)},d=Number(db_.dataset.d);
+  const nq=Math.max(0,Number(it.qty)+d);if(nq===Number(it.qty))return;
+  const lg=it.log||[];
+  if(lg[0]&&lg[0].q&&Date.now()-lg[0].t<60000){const o=lg[0].o;it.log=[{t:Date.now(),q:1,o,txt:'Bestand '+num(o)+' → '+num(nq)},...lg.slice(1)]}
+  else it.log=[{t:Date.now(),q:1,o:it.qty,txt:'Bestand '+num(it.qty)+' → '+num(nq)},...lg].slice(0,25);
+  it.qty=nq;save(it);
+});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;render()}});
+document.querySelectorAll('.fig').forEach(b=>b.addEventListener('click',()=>{flt=b.dataset.f==='all'||flt===b.dataset.f?'':b.dataset.f;render()}));
+for(const id of['#q','#loc','#sort'])$(id).addEventListener('input',render);
+$('#clearSample').addEventListener('click',()=>{
+  const s=[...items.values()].filter(i=>i.sample);
+  s.forEach(i=>remove(i.id));
+  toast(s.length+' Beispiel-Positionen entfernt',()=>s.forEach(i=>save({...i})));
+});
+const copy=(t,msg)=>navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('Kopieren nicht möglich, bitte von Hand markieren'));
+$('#copyShop').addEventListener('click',()=>copy('Einkaufsliste Imkerei\n'+[...items.values()].filter(isLow).map(i=>'- '+num(i.min-i.qty)+' '+i.unit+' '+i.name).join('\n'),'Einkaufsliste kopiert'));
+$('#copyCsv').addEventListener('click',()=>copy($('#csv').value,'CSV kopiert'));
+document.addEventListener('keydown',e=>{if(e.key==='n'&&!e.target.closest('input,textarea,select,dialog')&&!e.metaKey&&!e.ctrlKey){e.preventDefault();open(null)}});
+
+function goLocal(msg){
+  local=true;
+  try{const a=JSON.parse(localStorage.getItem('imker-items')||'[]');items=new Map(a.map(i=>[i.id,i]))}catch(e){}
+  status(msg);render();
+}
+render();
+(async()=>{
+  try{
+    const c=window.claude&&await window.claude.use('db');
+    if(!c)return goLocal('Nur in diesem Browser gespeichert (keine gemeinsame Datenbank verfügbar).');
+    db=c;
+    const tm=setTimeout(()=>status('Verbindung langsam … Daten werden noch geladen.'),10000);
+    db.collection('items').onSnapshot(snap=>{
+      clearTimeout(tm);
+      const m=new Map();
+      for(const d of snap.docs){const x=d.data();const id=x.id||d.id;m.set(id,{...x,id})}
+      for(const id of pend.keys())if(items.has(id))m.set(id,items.get(id));
+      items=m;
+      status(snap.metadata&&snap.metadata.fromCache?'Offline-Stand, wird abgeglichen …':'Gespeichert und für alle mit Zugriff sichtbar.');
+      render();
+    },err=>{clearTimeout(tm);status('Datenbank nicht erreichbar: '+err.message)});
+  }catch(e){goLocal('Nur in diesem Browser gespeichert.')}
+})();
+}
+</script>
+</body>
+</html>
